@@ -10,18 +10,19 @@ Shell and tool config for macOS and Debian, linked into `$HOME` with [GNU Stow](
 
 Each top-level directory is a Stow package that mirrors `$HOME`.
 
-| Package | Links to | What it does |
-| --- | --- | --- |
-| `zsh` | `~/.zshenv`, `~/.config/zsh/` | XDG layout, sane options, completion. Sources fzf-tab, zsh-autosuggestions and fast-syntax-highlighting in that order |
-| `starship` | `~/.config/starship.toml` | Gruvbox rainbow prompt with git state, runtimes, docker and kubernetes context |
-| `ghostty` | `~/.config/ghostty/config` | Operator Mono, Gruvbox Dark, blur and padding. macOS only |
-| `git` | `~/.config/git/` | delta side-by-side, zdiff3 conflicts, histogram diff, rerere, auto remote setup |
-| `tmux` | `~/.config/tmux/tmux.conf` | TPM with sensible, yank and gruvbox. Splits open in the current path |
-| `atuin` | `~/.config/atuin/config.toml` | History search on Ctrl-R. Up arrow is left alone |
-| `bat` | `~/.config/bat/config` | Gruvbox theme, line numbers |
-| `fastfetch` | `~/.config/fastfetch/config.jsonc` | The greeting on a fresh shell |
-| `vim` | `~/.vimrc` | Vim defaults plus mouse and paste mode |
-| `ssh` | `~/.ssh/config` | 1Password SSH agent, host entries read from `~/.ssh/config.d/`. macOS only |
+| Package     | Links to                           | What it does                                                                                                          |
+| ----------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `zsh`       | `~/.zshenv`, `~/.config/zsh/`      | XDG layout, sane options, completion. Sources fzf-tab, zsh-autosuggestions and fast-syntax-highlighting in that order |
+| `starship`  | `~/.config/starship.toml`          | Gruvbox rainbow prompt with git state, runtimes, docker and kubernetes context                                        |
+| `ghostty`   | `~/.config/ghostty/config`         | Operator Mono, Gruvbox Dark, blur and padding. macOS only                                                             |
+| `git`       | `~/.config/git/`                   | delta side-by-side, zdiff3 conflicts, histogram diff, rerere, auto remote setup                                       |
+| `tmux`      | `~/.config/tmux/tmux.conf`         | TPM with sensible, yank and gruvbox. Splits open in the current path                                                  |
+| `atuin`     | `~/.config/atuin/config.toml`      | History search on Ctrl-R. Up arrow is left alone                                                                      |
+| `bat`       | `~/.config/bat/config`             | Gruvbox theme, line numbers                                                                                           |
+| `fastfetch` | `~/.config/fastfetch/config.jsonc` | The greeting on a fresh shell                                                                                         |
+| `vim`       | `~/.vimrc`                         | Vim defaults plus mouse and paste mode                                                                                |
+| `ssh` | `~/.ssh/config` | Keychain-backed agent, host entries read from `~/.ssh/config.d/`. macOS only |
+| `gpg` | `~/.gnupg/gpg.conf`, `~/.gnupg/gpg-agent.conf` | pinentry-mac and cache timeouts for signing with a YubiKey. macOS only |
 
 The shell also wires up zoxide, fzf, eza, fd, ripgrep and mise when they are installed. Every tool is guarded, so a host that lacks one still gets a working shell.
 
@@ -48,23 +49,30 @@ git clone https://github.com/tsov/dotfiles.git ~/.dotfiles
 
 `install.sh` links every package with `stow --no-folding`, clones the zsh and tmux plugins, and creates `~/.config/git/config.local` from a template on first run. Run it again any time to pick up new files and update the plugins.
 
-| Flag | |
-| --- | --- |
+| Flag        |                                                                   |
+| ----------- | ----------------------------------------------------------------- |
 | `--dry-run` | Show what would be linked and which existing files are in the way |
-| `--backup` | Move those files to `~/.dotfiles-backup-<timestamp>`, then link |
-| `--unlink` | Remove the symlinks |
+| `--backup`  | Move those files to `~/.dotfiles-backup-<timestamp>`, then link   |
+| `--unlink`  | Remove the symlinks                                               |
 
 ## Per-machine settings
 
 Three files live outside the repo and are picked up when they exist:
 
-- `~/.config/git/config.local` holds identity overrides and signing. The macOS template enables SSH commit signing through 1Password.
+- `~/.config/git/config.local` holds identity overrides and signing. The macOS template turns on GPG signing with the key that lives on the YubiKey.
 - `~/.config/zsh/local.zsh` is sourced last by `.zshrc`. Tokens and work-specific paths go here.
 - `~/.ssh/config.d/*` holds host entries.
 
+On a new Mac, signing needs the public key and the card stubs before the first commit:
+
+```sh
+gpg --import max-hoffmann.asc
+gpg --card-status
+```
+
 ## Linux
 
-Same repo, same shell. The installer skips the `ghostty` and `ssh` packages on Linux, and `aliases.zsh` maps `bat` and `fd` to Debian's `batcat` and `fdfind`. atuin ships no armv7 build, so 32-bit Pis run without it.
+Same repo, same shell. The installer skips the `ghostty`, `ssh` and `gpg` packages on Linux, and `aliases.zsh` maps `bat` and `fd` to Debian's `batcat` and `fdfind`. atuin ships no armv7 build, so 32-bit Pis run without it.
 
 ## Provisioning
 

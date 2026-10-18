@@ -6,7 +6,7 @@ CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 COMMON_PACKAGES="zsh git vim tmux starship atuin bat fastfetch"
-MACOS_PACKAGES="ghostty ssh"
+MACOS_PACKAGES="ghostty ssh gpg"
 
 ZSH_PLUGINS="
   zsh-users/zsh-completions
