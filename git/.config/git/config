@@ -1,6 +1,7 @@
 [user]
 	name = Max Hoffmann
 	email = tsov@me.com
+	signingkey = 23D85B383006D1AD58E3EB32E6B8638FEA256F23
 
 [init]
 	defaultBranch = main
@@ -53,12 +54,14 @@
 
 [tag]
 	sort = version:refname
+	gpgsign = true
 
 [column]
 	ui = auto
 
 [commit]
 	verbose = true
+	gpgsign = true
 
 [help]
 	autoCorrect = prompt

@@ -1,1 +1,7 @@
 # Machine-specific git settings. Created by install.sh, not tracked by dotfiles.
+
+[commit]
+	gpgsign = false
+
+[tag]
+	gpgsign = false

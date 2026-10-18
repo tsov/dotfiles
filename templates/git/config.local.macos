@@ -1,11 +1,2 @@
-[user]
-	signingkey = 23D85B383006D1AD58E3EB32E6B8638FEA256F23
-
 [gpg]
 	program = /opt/homebrew/bin/gpg
-
-[commit]
-	gpgsign = true
-
-[tag]
-	gpgsign = true

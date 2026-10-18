@@ -15,7 +15,7 @@ Each top-level directory is a Stow package that mirrors `$HOME`.
 | `zsh`       | `~/.zshenv`, `~/.config/zsh/`      | XDG layout, sane options, completion. Sources fzf-tab, zsh-autosuggestions and fast-syntax-highlighting in that order |
 | `starship`  | `~/.config/starship.toml`          | Gruvbox rainbow prompt with git state, runtimes, docker and kubernetes context                                        |
 | `ghostty`   | `~/.config/ghostty/config`         | Operator Mono, Gruvbox Dark, blur and padding. macOS only                                                             |
-| `git`       | `~/.config/git/`                   | delta side-by-side, zdiff3 conflicts, histogram diff, rerere, auto remote setup                                       |
+| `git`       | `~/.config/git/`                   | Signed commits, delta side-by-side, zdiff3 conflicts, histogram diff, rerere, auto remote setup                                       |
 | `tmux`      | `~/.config/tmux/tmux.conf`         | TPM with sensible, yank and gruvbox. Splits open in the current path                                                  |
 | `atuin`     | `~/.config/atuin/config.toml`      | History search on Ctrl-R. Up arrow is left alone                                                                      |
 | `bat`       | `~/.config/bat/config`             | Gruvbox theme, line numbers                                                                                           |
@@ -59,7 +59,7 @@ git clone https://github.com/tsov/dotfiles.git ~/.dotfiles
 
 Three files live outside the repo and are picked up when they exist:
 
-- `~/.config/git/config.local` holds identity overrides and signing. The macOS template turns on GPG signing with the key that lives on the YubiKey.
+- `~/.config/git/config.local` holds machine overrides. Signing is on in the tracked config; the macOS template points git at Homebrew's gpg for the key on the YubiKey, the Linux template turns signing off.
 - `~/.config/zsh/local.zsh` is sourced last by `.zshrc`. Tokens and work-specific paths go here.
 - `~/.ssh/config.d/*` holds host entries.
 
