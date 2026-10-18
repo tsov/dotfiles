@@ -2,8 +2,8 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+CONFIG_HOME="$HOME/.config"
+DATA_HOME="$HOME/.local/share"
 
 COMMON_PACKAGES="zsh git vim tmux starship atuin bat fastfetch"
 MACOS_PACKAGES="ghostty ssh gpg"
@@ -168,9 +168,15 @@ install_tmux_plugins() {
 
   clone_or_update "https://github.com/tmux-plugins/tpm.git" "$TPM_DIR"
 
-  # TPM clones with a dummy user in the URL, which makes git store an empty credential in the keychain
+  # TPM reads its settings from a running server, so give it a private one instead of
+  # whatever the user has open. The dummy user in TPM's clone URLs would otherwise make
+  # git store an empty credential in the keychain.
+  tmux -L dotfiles-install kill-server 2>/dev/null || true
   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0='' \
-    "$TPM_DIR/bin/install_plugins" >/dev/null
+    tmux -L dotfiles-install -f "$CONFIG_HOME/tmux/tmux.conf" new-session -d
+  tmux -L dotfiles-install run-shell "$TPM_DIR/bin/install_plugins" >/dev/null \
+    || log "tmux plugins did not install, run prefix + I inside tmux"
+  tmux -L dotfiles-install kill-server
 }
 
 create_git_local_config() {
