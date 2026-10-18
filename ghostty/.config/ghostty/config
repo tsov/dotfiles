@@ -1,0 +1,16 @@
+theme = Gruvbox Dark
+
+font-family = Operator Mono Lig
+font-style = Book
+font-size = 18
+
+background-opacity = 0.91
+background-blur = true
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true
+
+scrollback-limit = 100000000
+copy-on-select = clipboard
+mouse-hide-while-typing = true
+cursor-style-blink = false

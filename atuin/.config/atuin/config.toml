@@ -1,0 +1,7 @@
+style = "compact"
+inline_height = 25
+enter_accept = true
+filter_mode = "global"
+search_mode = "fuzzy"
+show_help = false
+update_check = false
