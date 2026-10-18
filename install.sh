@@ -17,17 +17,20 @@ ZSH_PLUGINS="
 ZSH_PLUGIN_DIR="$DATA_HOME/zsh/plugins"
 TPM_DIR="$CONFIG_HOME/tmux/plugins/tpm"
 GIT_LOCAL_CONFIG="$CONFIG_HOME/git/config.local"
+EDITOR_SETTINGS="$DOTFILES_DIR/vscode/settings.json"
+EDITOR_EXTENSIONS="$DOTFILES_DIR/vscode/extensions.txt"
 
 REQUIRED_TOOLS="starship atuin zoxide fzf eza bat fd rg delta fastfetch tmux"
 
 usage() {
   cat <<USAGE
-Usage: install.sh [--backup | --dry-run | --unlink]
+Usage: install.sh [--backup | --dry-run | --unlink | --extensions]
 
-  (no flag)   link the config into \$HOME, install zsh and tmux plugins
-  --backup    move conflicting files to ~/.dotfiles-backup-<timestamp> first
-  --dry-run   show what would be linked and which files conflict
-  --unlink    remove the symlinks again
+  (no flag)      link the config into \$HOME, install zsh and tmux plugins
+  --backup       move conflicting files to ~/.dotfiles-backup-<timestamp> first
+  --dry-run      show what would be linked and which files conflict
+  --unlink       remove the symlinks again
+  --extensions   install the VS Code and Cursor extensions from vscode/extensions.txt
 USAGE
 }
 
@@ -47,6 +50,24 @@ packages() {
   echo "$list"
 }
 
+editor_dirs() {
+  if is_macos; then
+    printf '%s\n' "$HOME/Library/Application Support/Code/User" "$HOME/Library/Application Support/Cursor/User"
+  else
+    printf '%s\n' "$CONFIG_HOME/Code/User" "$CONFIG_HOME/Cursor/User"
+  fi
+}
+
+editor_settings_targets() {
+  local dir
+
+  while IFS= read -r dir; do
+    if [[ -d "$dir" ]]; then
+      echo "$dir/settings.json"
+    fi
+  done < <(editor_dirs)
+}
+
 conflicting_targets() {
   local package file target
 
@@ -59,6 +80,12 @@ conflicting_targets() {
       fi
     done < <(find "$DOTFILES_DIR/$package" -type f)
   done
+
+  while IFS= read -r target; do
+    if [[ -e "$target" && ! -L "$target" ]]; then
+      echo "$target"
+    fi
+  done < <(editor_settings_targets)
 }
 
 backup_conflicts() {
@@ -96,6 +123,43 @@ install_zsh_plugins() {
 
   for plugin in $ZSH_PLUGINS; do
     clone_or_update "https://github.com/$plugin.git" "$ZSH_PLUGIN_DIR/${plugin#*/}"
+  done
+}
+
+link_editor_settings() {
+  local target
+
+  while IFS= read -r target; do
+    [[ -n "$target" ]] || continue
+
+    ln -sfn "$EDITOR_SETTINGS" "$target"
+    log "linked ${target#"$HOME/"}"
+  done < <(editor_settings_targets)
+}
+
+unlink_editor_settings() {
+  local target
+
+  while IFS= read -r target; do
+    if [[ -L "$target" && "$(readlink "$target")" == "$EDITOR_SETTINGS" ]]; then
+      rm "$target"
+    fi
+  done < <(editor_settings_targets)
+}
+
+install_editor_extensions() {
+  local cli extension
+
+  for cli in code cursor; do
+    command -v "$cli" >/dev/null || continue
+
+    log "installing extensions for $cli"
+
+    while IFS= read -r extension; do
+      [[ -n "$extension" ]] || continue
+
+      "$cli" --install-extension "$extension" --force >/dev/null 2>&1 || log "$cli could not install $extension"
+    done < "$EDITOR_EXTENSIONS"
   done
 }
 
@@ -156,7 +220,7 @@ main() {
       usage
       return 0
       ;;
-    install | --backup | --dry-run | --unlink) ;;
+    install | --backup | --dry-run | --unlink | --extensions) ;;
     *)
       usage >&2
       return 1
@@ -166,13 +230,20 @@ main() {
   require stow "On macOS: brew install stow. On Debian: apt install stow."
   require git "Install git first."
 
+  if [[ "$mode" == "--extensions" ]]; then
+    install_editor_extensions
+    return 0
+  fi
+
   if [[ "$mode" == "--unlink" ]]; then
     run_stow --delete --verbose
+    unlink_editor_settings
     return 0
   fi
 
   if [[ "$mode" == "--dry-run" ]]; then
     conflicting_targets | sed 's/^/conflict: /'
+    editor_settings_targets | sed 's/^/editor settings: /'
     run_stow --simulate --verbose || true
     return 0
   fi
@@ -187,6 +258,7 @@ main() {
 
   log "linking $(packages)"
   run_stow --restow
+  link_editor_settings
 
   log "installing zsh plugins"
   install_zsh_plugins

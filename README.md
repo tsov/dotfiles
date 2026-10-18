@@ -8,7 +8,7 @@ Shell and tool config for macOS and Debian, linked into `$HOME` with [GNU Stow](
 
 ## What's inside
 
-Each top-level directory is a Stow package that mirrors `$HOME`.
+Each top-level directory is a Stow package that mirrors `$HOME`. The exception is `vscode`, which `install.sh` links into both editors by hand because one file lands in two places.
 
 | Package     | Links to                           | What it does                                                                                                          |
 | ----------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -21,6 +21,7 @@ Each top-level directory is a Stow package that mirrors `$HOME`.
 | `bat`       | `~/.config/bat/config`             | Gruvbox theme, line numbers                                                                                           |
 | `fastfetch` | `~/.config/fastfetch/config.jsonc` | The greeting on a fresh shell                                                                                         |
 | `vim`       | `~/.vimrc`                         | Vim defaults plus mouse and paste mode                                                                                |
+| `vscode` | `Code/User/settings.json`, `Cursor/User/settings.json` | One settings file for VS Code and Cursor: Operator Mono, Gruvbox Dark Hard, Prettier. Extensions listed in `extensions.txt` |
 | `ssh` | `~/.ssh/config` | Keychain-backed agent, host entries read from `~/.ssh/config.d/`. macOS only |
 | `gpg` | `~/.gnupg/gpg.conf`, `~/.gnupg/gpg-agent.conf` | pinentry-mac and cache timeouts for signing with a YubiKey. macOS only |
 
@@ -54,6 +55,7 @@ git clone https://github.com/tsov/dotfiles.git ~/.dotfiles
 | `--dry-run` | Show what would be linked and which existing files are in the way |
 | `--backup`  | Move those files to `~/.dotfiles-backup-<timestamp>`, then link   |
 | `--unlink`  | Remove the symlinks                                               |
+| `--extensions` | Install the VS Code and Cursor extensions from `vscode/extensions.txt` |
 
 ## Per-machine settings
 
@@ -62,6 +64,8 @@ Three files live outside the repo and are picked up when they exist:
 - `~/.config/git/config.local` holds machine overrides. Signing is on in the tracked config; the macOS template points git at Homebrew's gpg for the key on the YubiKey, the Linux template turns signing off.
 - `~/.config/zsh/local.zsh` is sourced last by `.zshrc`. Tokens and work-specific paths go here.
 - `~/.ssh/config.d/*` holds host entries.
+
+Editing `vscode/settings.json` outside the editor needs a window reload (Cmd+Shift+P, Developer: Reload Window). Changes made in the editor's own settings UI apply instantly and write through the symlink into the repo.
 
 On a new Mac, signing needs the public key and the card stubs before the first commit:
 
