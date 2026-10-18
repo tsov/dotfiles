@@ -74,6 +74,16 @@ gpg --import max-hoffmann.asc
 gpg --card-status
 ```
 
+## macOS defaults
+
+`macos.sh` sets the system preferences that matter on a fresh Mac: dark mode and the accent colour, fast key repeat, tap to click and three-finger drag, column view and the path bar in Finder, an auto-hiding Dock with hot corners, screenshots as PNG on the Desktop, and a few power settings. It asks for sudo once and restarts Finder and the Dock when done.
+
+```sh
+./macos.sh
+```
+
+Run it once per machine, not from `install.sh`. A logout picks up the rest.
+
 ## Linux
 
 Same repo, same shell. The installer skips the `ghostty`, `ssh` and `gpg` packages on Linux, and `aliases.zsh` maps `bat` and `fd` to Debian's `batcat` and `fdfind`. atuin ships no armv7 build, so 32-bit Pis run without it.

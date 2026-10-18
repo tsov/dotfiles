@@ -14,8 +14,8 @@ jobs:
       - name: Install shellcheck and zsh
         run: sudo apt-get update && sudo apt-get install -y shellcheck zsh
 
-      - name: Lint install.sh
-        run: shellcheck install.sh
+      - name: Lint shell scripts
+        run: shellcheck install.sh macos.sh
 
       - name: Syntax-check zsh files
         run: |
