@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install shellcheck and zsh
+        run: sudo apt-get update && sudo apt-get install -y shellcheck zsh
+
+      - name: Lint install.sh
+        run: shellcheck install.sh
+
+      - name: Syntax-check zsh files
+        run: |
+          for file in zsh/.zshenv zsh/.config/zsh/.zprofile zsh/.config/zsh/.zshrc zsh/.config/zsh/aliases.zsh; do
+            zsh -n "$file"
+          done
+
+  install:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install stow and zsh (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y stow zsh
+
+      - name: Install stow (macOS)
+        if: runner.os == 'macOS'
+        run: brew install stow
+
+      - name: Run the installer into a scratch home
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          ./install.sh
+
+      - name: Start an interactive shell
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          zsh -ic 'echo "zsh ok, ZDOTDIR=$ZDOTDIR"'
+
+      - name: Re-run the installer (idempotent)
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          ./install.sh
